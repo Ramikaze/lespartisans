@@ -594,9 +594,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
 </button>
 
 <script src="bibliotheque-en-ligne.js"></script>
-<script src="bibliotheque-catalogue.js"></script>
-<script src="bibliotheque-editions.js"></script>
-<script src="bibliotheque-errata.js?r=2026-11-27d"></script>
+<!-- bibliotheque-catalogue.js, -editions.js et -errata.js ne se chargent que pour un livre montré dans son édition d'origine (load) -->
 <script>
 /* Bibliothèque — lecteur d'un livre de La Cité du Savoir (bostani.org). Module 5 du hub, ouvert depuis le catalogue
    (bibliotheque.html) : livre.html?l=N. Données : bibliotheque/livre-N.js (window.BIBLIO_LIVRE), fabriqué par
@@ -611,7 +609,9 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
   'use strict';
 
   var ONLINE = window.BIBLIO_EN_LIGNE || {};
-  var EDITIONS = BIBLIOTHEQUE_EDITIONS;
+  // Texte d'origine mis en page comme les autres livres, en attendant sa relecture (bibliotheque-en-ligne.js)
+  var ORIGINE = window.BIBLIO_ORIGINE || {};
+  var EDITIONS = null;    // sommaires des éditions d'origine, chargés à la demande
   var qm = /[?&]l=(\d+)(?:&|$)/.exec(location.search);
   var ID = qm ? +qm[1] : 0;
   var BOOK = null;
@@ -678,8 +678,32 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     pending = null;
   }
   function load() {
-    if (!ONLINE[ID]) {
-      var edition = EDITIONS[ID], entry = BIBLIOTHEQUE.find(function (book) { return book.id === ID; });
+    var rev = ONLINE[ID] || ORIGINE[ID];
+    if (!rev) { loadScripts(['bibliotheque-catalogue.js', 'bibliotheque-editions.js', 'bibliotheque-errata.js?r=2026-11-27d'], loadEdition); return; }
+    var s = document.createElement('script');
+    s.src = 'bibliotheque/livre-' + ID + '.js?r=' + encodeURIComponent(rev);
+    s.onload = function () {
+      var b = window.BIBLIO_LIVRE;
+      if (!b || b.id !== ID || !Array.isArray(b.chapters)) { fail(); return; }
+      loadBook(b);
+    };
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }
+  // Charge des scripts l'un après l'autre, puis appelle done ; un échec affiche « Livre indisponible »
+  function loadScripts(list, done) {
+    if (!list.length) { done(); return; }
+    var s = document.createElement('script');
+    s.src = list[0];
+    s.onload = function () { loadScripts(list.slice(1), done); };
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }
+  function loadEdition() {
+    EDITIONS = typeof BIBLIOTHEQUE_EDITIONS !== 'undefined' ? BIBLIOTHEQUE_EDITIONS : {};
+    var catalogue = typeof BIBLIOTHEQUE !== 'undefined' ? BIBLIOTHEQUE : [];
+    {
+      var edition = EDITIONS[ID], entry = catalogue.find(function (book) { return book.id === ID; });
       if (!edition || !entry) { missing(); return; }
       loadBook({
         id: ID, title: entry.title, credit: entry.credit, theme: entry.theme, language: entry.language,
@@ -688,17 +712,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
           return { id: 'c' + (index + 1), title: section[0], destination: section[1] };
         })
       });
-      return;
     }
-    var s = document.createElement('script');
-    s.src = 'bibliotheque/livre-' + ID + '.js?r=' + encodeURIComponent(ONLINE[ID]);
-    s.onload = function () {
-      var b = window.BIBLIO_LIVRE;
-      if (!b || b.id !== ID || !Array.isArray(b.chapters)) { fail(); return; }
-      loadBook(b);
-    };
-    s.onerror = fail;
-    document.head.appendChild(s);
   }
   function missing() {
     sbScroll.innerHTML = '<div class="sb-empty" role="status">Ce livre n\'est pas encore lisible ici.</div>';
@@ -769,17 +783,19 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       '<div class="pdf-card-head"><div class="pdf-card-icon">' + ICON_FILE + '</div><div>' +
       '<div class="pdf-card-title">L\'édition originale</div>' +
       '<div class="pdf-card-subtitle">La Cité du Savoir · bostani.org</div></div></div>' +
-      '<div class="pdf-card-text">' + (BOOK.edition ? 'Édition de la Cité du Savoir, consultable gratuitement.' : 'Les corrections d’orthographe et les coquilles corrigées sont indiquées ci-dessous.') + '</div>' +
+      '<div class="pdf-card-text">' + (BOOK.edition ? 'Édition de la Cité du Savoir, consultable gratuitement.' :
+        BOOK.status === 'origine' ? 'Texte de La Cité du Savoir tel qu’il est publié sur bostani.org : sa relecture ligne par ligne est en cours. Les coquilles déjà relevées sont indiquées ci-dessous ; elles seront corrigées dans le texte.' :
+        'Les corrections d’orthographe et les coquilles corrigées sont indiquées ci-dessous.') + '</div>' +
       '<div class="pdf-card-actions">' +
       (src ? '<a class="pdf-card-dl" href="' + src + '" target="_blank" rel="noopener noreferrer">' + ICON_OPEN + 'Lire sur bostani.org</a>' : '') +
       (BOOK.edition && BOOK.edition.pages ? '<a class="pdf-card-dl is-quiet" href="bibliotheque/editions/' + ID + '.pdf" target="_blank" rel="noopener">' + ICON_OPEN + 'Ouvrir le PDF</a>' : '') + dl +
       '</div></div>';
   }
   function fixesHtml() {
-    if (BOOK.edition) {
-      var notes = BIBLIOTHEQUE_ERRATA[ID] || [];
-      if (!notes.length) return '';
-      return '<details class="bk-fixes"><summary>Coquilles dans l’édition originale (' + notes.length + ')</summary><ul>' +
+    if (BOOK.edition || BOOK.status === 'origine') {
+      var notes = BOOK.errata || (typeof BIBLIOTHEQUE_ERRATA !== 'undefined' && BIBLIOTHEQUE_ERRATA[ID]) || [];
+      if (!notes.length) return BOOK.status === 'origine' ? '<div class="bk-fixes"><p class="bk-none">Relecture en cours : aucune coquille relevée pour l’instant.</p></div>' : '';
+      return '<details class="bk-fixes"><summary>' + (BOOK.status === 'origine' ? 'Coquilles relevées, pas encore corrigées dans le texte' : 'Coquilles dans l’édition originale') + ' (' + notes.length + ')</summary><ul>' +
         notes.map(function (note) {
           return '<li>« ' + esc(note[0]) + ' » se lit « ' + esc(note[1]) + ' »' +
             (note[2] ? ' (page ' + esc(note[2]) + ')' : '') + '.</li>';
@@ -820,7 +836,8 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     var prev = READ[i - 1], next = READ[i + 1];
     return '<h2 class="c-title">' + rich(ch.title) + '</h2>' +
       '<div class="c-subtitle">' + rich(BOOK.title) + (part ? ' · ' + rich(part.title) : '') + '</div>' +
-      '<div class="c-source">' + (BOOK.edition ? 'Section ' : 'Chapitre ') + (i + 1) + ' sur ' + READ.length + '</div>' +
+      '<div class="c-source">' + (BOOK.edition ? 'Section ' : 'Chapitre ') + (i + 1) + ' sur ' + READ.length +
+        (BOOK.status === 'origine' ? ' · texte d’origine, relecture en cours' : '') + '</div>' +
       '<div class="c-divider"></div>' +
       (BOOK.edition ? editionBody(ch) : '<div class="c-prose bk-text">' + blocksHtml(ch.blocks, true) + '</div>' + notesHtml(ch)) +
       '<nav class="bk-nav" aria-label="Chapitres voisins">' +
@@ -888,8 +905,8 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     opts = opts || {};
     var t = parseState(state);
     if (t.book !== ID) {
-      if (!ONLINE[t.book] && !EDITIONS[t.book]) goCatalogue('livre-' + t.book);
-      else location.replace('livre.html?l=' + t.book + REV + '#livre-' + t.book + (t.ch ? ':' + t.ch : ''));
+      // chaque livre du catalogue a une page (corrigé, texte d'origine ou édition) ; un numéro inconnu dit « en préparation »
+      location.replace('livre.html?l=' + t.book + REV + '#livre-' + t.book + (t.ch ? ':' + t.ch : ''));
       return;
     }
     if (!BOOK) { pending = String(state == null ? '' : state); return; }

@@ -27,7 +27,9 @@ button { cursor: pointer; }
 #books a:hover, #books a:focus-visible { color: var(--gold); }
 #books small { display: block; color: var(--soft); font-size: .9rem; margin-top: .32rem; }
 #books .tag { display: inline-block; margin-top: .45rem; font-size: .82rem; }
-#books .tag.is-online { padding: .1rem .65rem; border-radius: 999px; color: var(--gold); border: 1px solid var(--gold); }
+#books .tag.is-online, #books .tag.is-origin { padding: .1rem .65rem; border-radius: 999px; border: 1px solid; }
+#books .tag.is-online { color: var(--gold); border-color: var(--gold); }
+#books .tag.is-origin { color: var(--soft); border-color: var(--rule); }
 #books li.is-soon { padding: 1rem .25rem; }
 #books li.is-soon .title { display: block; color: var(--soft); font-size: 1.2rem; line-height: 1.3; }
 #books li.is-soon .tag { color: var(--faint); }
@@ -35,10 +37,4 @@ button { cursor: pointer; }
 footer { padding: 1.5rem 0 .5rem; font-size: .95rem; }
 @media (prefers-reduced-motion: reduce) { #progress-fill, #books > li { transition: none; } }
 @media(max-width: 650px) { .filters, #books { grid-template-columns: 1fr; } }
-
-
-.source-notes { margin: .4rem .25rem .9rem; font-size: .95rem; }
-.source-notes summary { color: var(--gold); cursor: pointer; }
-.source-notes ul { padding-inline-start: 1.4rem; }
-.source-notes li { margin: .4rem 0; }
-#books .source-notes a { display: inline; padding: 0; font-size: inherit; color: var(--gold); text-decoration: underline; }
+#books

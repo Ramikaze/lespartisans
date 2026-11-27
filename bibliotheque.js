@@ -18,7 +18,8 @@
       .replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
   }
   const revised = book => Object.hasOwn(online, book.id);
-  const readable = book => revised(book) || Object.hasOwn(BIBLIOTHEQUE_EDITIONS, book.id);
+  // Chaque livre a sa page : texte corrigé, texte d'origine (relecture en cours) ou édition d'origine (PDF…)
+  const readable = () => true;
   // Le jeton de version du hub (?v=…) suit vers le lecteur : une mise en ligne n'est pas masquée par le cache
   const rev = (/[?&]v=([\w.-]+)/.exec(location.search) || [])[1];
   const readerUrl = (id, state) => 'livre.html?l=' + id + (rev ? '&v=' + rev : '') + '#' + (state || 'livre-' + id);
@@ -34,34 +35,6 @@
   bar.setAttribute('aria-valuenow', String(done));
   get('progress-fill').style.width = (books.length ? done / books.length * 100 : 0) + '%';
   onlyOnline.disabled = !done;
-
-  function sourceNotes(book, entries) {
-    const details = document.createElement('details');
-    details.className = 'source-notes';
-    const summary = document.createElement('summary');
-    summary.textContent = 'Coquilles dans l’édition originale (' + entries.length + ')';
-    details.append(summary);
-    // Ne construire les liens que pour les notices que le lecteur déplie.
-    details.addEventListener('toggle', () => {
-      if (!details.open || details.childElementCount > 1) return;
-      const list = document.createElement('ul');
-      for (const [original, correction, page] of entries) {
-        const item = document.createElement('li');
-        const source = new URL(book.path, 'https://www.bostani.org');
-        source.hash = page ? 'page=' + page : ':~:text=' + encodeURIComponent(original).replace(/-/g, '%2D');
-        const link = document.createElement('a');
-        link.href = source.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = page ? 'page ' + page : 'source';
-        link.setAttribute('aria-label', 'Consulter le passage dans l’édition originale (nouvel onglet)');
-        item.append('« ' + original + ' » se lit « ' + correction + ' ». ', link);
-        list.append(item);
-      }
-      details.append(list);
-    });
-    return details;
-  }
 
   function filterBooks() {
     const terms = normalize(query.value).split(' ');
@@ -80,8 +53,8 @@
         link.href = readerUrl(book.id);
         link.textContent = book.title;
         const tag = document.createElement('span');
-        tag.className = 'tag is-online';
-        tag.textContent = revised(book) ? 'Lire · édition corrigée' : 'Lire · édition originale';
+        tag.className = revised(book) ? 'tag is-online' : 'tag is-origin';
+        tag.textContent = revised(book) ? 'Lire · édition corrigée' : 'Lire · texte d’origine';
         link.append(meta, tag);
         li.append(link);
       } else {
@@ -100,8 +73,6 @@
         tag.append(out);
         li.append(title, meta, tag);
       }
-      const errata = BIBLIOTHEQUE_ERRATA[book.id];
-      if (errata) li.append(sourceNotes(book, errata));
       list.append(li);
     }
     const count = list.children.length;
@@ -116,7 +87,7 @@
     if (m) {
       const book = books.find(b => b.id === Number(m[1]));
       if (book && readable(book)) {
-        const chapter = m[2] || (BIBLIOTHEQUE_EDITIONS[book.id] && m[3]);
+        const chapter = m[2] || m[3];
         location.replace(readerUrl(book.id, chapter ? 'livre-' + book.id + ':c' + chapter : ''));
         return;
       }
