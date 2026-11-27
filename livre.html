@@ -757,7 +757,8 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       (BOOK.credit ? '<div class="c-subtitle">' + esc(BOOK.credit) + '</div>' : '') +
       '<div class="c-source">Bibliothèque · ' + esc(BOOK.theme) + (BOOK.language ? ' · ' + esc(BOOK.language) : '') + '</div>' +
       '<div class="c-divider"></div>';
-    if ((BOOK.front || []).length) h += '<div class="bk-front">' + blocksHtml(BOOK.front, false) + '</div>';
+    var fn = BOOK.front_notes || [];
+    if ((BOOK.front || []).length) h += '<div class="bk-front">' + blocksHtml(BOOK.front, fn.length > 0) + '</div>' + notesHtml({ notes: fn });
     if (READ[0]) h += '<div class="bk-start"><button type="button" data-state="' + esc(READ[0].id) + '">Commencer la lecture ›</button></div>';
     return h + sourceCard() + fixesHtml();
   }
