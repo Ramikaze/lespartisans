@@ -472,5 +472,21 @@ const BIBLIOTHEQUE_ERRATA = {
   ],
   "64": [
     ["au lieu d avoir", "au lieu d’avoir", 9]
+  ],
+  "65": [
+    ["un Etre unique", "un Être unique", null],
+    ["et qu’il y a, derrière les aspects", "et que, derrière les aspects", null],
+    ["Recherchez-là donc", "Recherchez-la donc", null],
+    ["se trouvent en nous, occupent", "se trouvent en nous occupent", null],
+    ["par l’un quelconque des aspects, constitue", "par l’un quelconque des aspects constitue", null],
+    ["la contredit d’autrefois", "la contredit d’autres fois", null],
+    ["ceux-là même qui suivent", "ceux-là mêmes qui suivent", null],
+    ["la demeure ici bas", "la demeure ici-bas", null],
+    ["a créé dan le Jardin", "a créé dans le Jardin", null],
+    ["recherchent sa la lumière", "recherchent sa lumière", null],
+    ["croient en ses promesse", "croient en ses promesses", null],
+    ["c’est à dire le monde terrestre", "c’est-à-dire le monde terrestre", null],
+    ["au delà de la matière", "au-delà de la matière", null],
+    ["perdent toutes valeur et validité", "perdent toute valeur et validité", null]
   ]
 };
