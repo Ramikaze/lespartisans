@@ -35,6 +35,34 @@
   get('progress-fill').style.width = (books.length ? done / books.length * 100 : 0) + '%';
   onlyOnline.disabled = !done;
 
+  function sourceNotes(book, entries) {
+    const details = document.createElement('details');
+    details.className = 'source-notes';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Coquilles dans l’édition originale (' + entries.length + ')';
+    details.append(summary);
+    // Ne construire les liens que pour les notices que le lecteur déplie.
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.childElementCount > 1) return;
+      const list = document.createElement('ul');
+      for (const [original, correction, page] of entries) {
+        const item = document.createElement('li');
+        const source = new URL(book.path, 'https://www.bostani.org');
+        source.hash = page ? 'page=' + page : ':~:text=' + encodeURIComponent(original).replace(/-/g, '%2D');
+        const link = document.createElement('a');
+        link.href = source.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = page ? 'page ' + page : 'source';
+        link.setAttribute('aria-label', 'Consulter le passage dans l’édition originale (nouvel onglet)');
+        item.append('« ' + original + ' » se lit « ' + correction + ' ». ', link);
+        list.append(item);
+      }
+      details.append(list);
+    });
+    return details;
+  }
+
   function filterBooks() {
     const terms = normalize(query.value).split(' ');
     const list = get('books');
@@ -72,6 +100,8 @@
         tag.append(out);
         li.append(title, meta, tag);
       }
+      const errata = BIBLIOTHEQUE_ERRATA[book.id];
+      if (errata) li.append(sourceNotes(book, errata));
       list.append(li);
     }
     const count = list.children.length;
