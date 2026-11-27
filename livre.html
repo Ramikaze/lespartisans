@@ -654,9 +654,15 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       if (!b || b.id !== ID || !Array.isArray(b.chapters)) { fail(); return; }
       BOOK = b;
       var part = null;
+      // Une partie s'arrête au prochain titre de même niveau (« Chapitre 3 » après la partie « Chapitre 2 »)
+      var level = function (t) {
+        var s = fold(t), m = /^(chapitre|livre|section)\b/.exec(s);
+        return m ? m[1] : (/\bpartie\b/.test(s.split(':')[0]) ? 'partie' : '');
+      };
       BOOK.chapters.forEach(function (ch) {
         BY_ID[ch.id] = ch;
         if (ch.part) { part = ch; return; }
+        if (part && level(ch.title) && level(ch.title) === level(part.title)) part = null;
         READ.push(ch);
         if (part) PART_OF[ch.id] = part;
       });
