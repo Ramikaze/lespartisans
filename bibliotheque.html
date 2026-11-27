@@ -14,8 +14,9 @@
 <link rel="stylesheet" href="bibliotheque.css">
 <script defer src="bibliotheque-en-ligne.js"></script>
 <script defer src="bibliotheque-catalogue.js"></script>
-<script defer src="bibliotheque-errata.js"></script>
-<script defer src="bibliotheque.js"></script>
+<script defer src="bibliotheque-editions.js"></script>
+<script defer src="bibliotheque-errata.js?r=2026-11-27b"></script>
+<script defer src="bibliotheque.js?r=2026-11-27b"></script>
 </head>
 <body>
 <main>
@@ -27,7 +28,7 @@
     <div class="progress" id="progress">
       <p id="progress-label"></p>
       <div class="progress-track" role="progressbar" id="progress-bar" aria-labelledby="progress-label" aria-valuemin="0"><span id="progress-fill"></span></div>
-      <label class="progress-only"><input type="checkbox" id="only-online"> Seulement les livres lisibles ici</label>
+      <label class="progress-only"><input type="checkbox" id="only-online"> Seulement les éditions déjà corrigées</label>
     </div>
     <div class="filters">
       <label>Rechercher un ouvrage<input type="search" id="query" placeholder="Titre, thème, auteur…" autocomplete="off"></label>
@@ -37,7 +38,7 @@
     <ul id="books"></ul>
     <noscript><p>Le catalogue interactif nécessite JavaScript. <a href="https://www.bostani.org/">Consulter les éditions sur bostani.org</a>.</p></noscript>
   </section>
-  <footer>Livres de La Cité du Savoir (Dr Abbas Ahmad al-Bostani), repris avec leur source : <a href="https://www.bostani.org/" target="_blank" rel="noopener noreferrer">www.bostani.org</a>. Seules les fautes d’orthographe et les coquilles y sont corrigées ; chaque livre en donne la liste.</footer>
+  <footer>Publications de La Cité du Savoir. La source et les éventuelles coquilles sont indiquées sur la fiche de chaque ouvrage. <a href="https://www.bostani.org/" target="_blank" rel="noopener noreferrer">www.bostani.org</a></footer>
 </main>
 </body>
 </html>

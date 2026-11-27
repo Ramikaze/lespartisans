@@ -533,6 +533,12 @@ html[data-design="console"][data-lp-theme="light"] .sidebar:not(.collapsed){box-
 .bk-fix-old{text-decoration:line-through;text-decoration-thickness:1px}
 .bk-none{font-style:italic}
 .sb-back{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0 0 6px;padding:0 12px 0 8px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer}
+.bk-edition-frame{display:block;width:100%;height:72vh;min-height:300px;border:1px solid var(--lp-edge,#796444);border-radius:8px;background:#fff}
+.bk-edition-page{display:block;width:100%;height:auto;background:#fff}
+.bk-edition-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.65rem;margin:1rem 0;color:inherit}
+.bk-edition-controls button,.bk-edition-controls input{min-height:38px;padding:.35rem .6rem;font:inherit;border:1px solid var(--lp-edge,#796444);border-radius:6px;background:var(--lp-fill,#fff);color:inherit}
+.bk-edition-controls input{width:5em;background:var(--lp-panel,#fff);color:var(--lp-ink,#222)}
+.bk-edition-controls button:disabled{opacity:.55}
 .sb-part{margin:14px 10px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.45}
 html[data-design="console"] .bk-text,html[data-design="console"] .bk-notes{font-family:var(--lp-font)}
 html[data-design="console"] .bk-text p{color:var(--lp-read)}
@@ -588,6 +594,9 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
 </button>
 
 <script src="bibliotheque-en-ligne.js"></script>
+<script src="bibliotheque-catalogue.js"></script>
+<script src="bibliotheque-editions.js"></script>
+<script src="bibliotheque-errata.js?r=2026-11-27b"></script>
 <script>
 /* Bibliothèque — lecteur d'un livre de La Cité du Savoir (bostani.org). Module 5 du hub, ouvert depuis le catalogue
    (bibliotheque.html) : livre.html?l=N. Données : bibliotheque/livre-N.js (window.BIBLIO_LIVRE), fabriqué par
@@ -602,6 +611,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
   'use strict';
 
   var ONLINE = window.BIBLIO_EN_LIGNE || {};
+  var EDITIONS = BIBLIOTHEQUE_EDITIONS;
   var qm = /[?&]l=(\d+)(?:&|$)/.exec(location.search);
   var ID = qm ? +qm[1] : 0;
   var BOOK = null;
@@ -645,33 +655,47 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
   }
 
   // ══ DONNÉES ══
+  function loadBook(b) {
+    BOOK = b;
+    var part = null;
+    // Une partie s'arrête au prochain titre de même niveau (« Chapitre 3 » après la partie « Chapitre 2 »)
+    var level = function (t) {
+      var s = fold(t), m = /^(chapitre|livre|section)\b/.exec(s);
+      return m ? m[1] : (/\bpartie\b/.test(s.split(':')[0]) ? 'partie' : '');
+    };
+    BOOK.chapters.forEach(function (ch) {
+      BY_ID[ch.id] = ch;
+      if (ch.part) { part = ch; return; }
+      if (part && level(ch.title) && level(ch.title) === level(part.title)) part = null;
+      READ.push(ch);
+      if (part) PART_OF[ch.id] = part;
+    });
+    $('sb-title').textContent = BOOK.title;
+    $('sb-sub').textContent = BOOK.credit || 'La Cité du Savoir';
+    document.title = BOOK.title + ' · Bibliothèque';
+    renderSommaire();
+    showState(pending !== null ? pending : fromHash());
+    pending = null;
+  }
   function load() {
-    if (!ONLINE[ID]) { missing(); return; }
+    if (!ONLINE[ID]) {
+      var edition = EDITIONS[ID], entry = BIBLIOTHEQUE.find(function (book) { return book.id === ID; });
+      if (!edition || !entry) { missing(); return; }
+      loadBook({
+        id: ID, title: entry.title, credit: entry.credit, theme: entry.theme, language: entry.language,
+        source: new URL(entry.path, 'https://www.bostani.org').href, edition: edition,
+        chapters: edition.sections.map(function (section, index) {
+          return { id: 'c' + (index + 1), title: section[0], destination: section[1] };
+        })
+      });
+      return;
+    }
     var s = document.createElement('script');
     s.src = 'bibliotheque/livre-' + ID + '.js?r=' + encodeURIComponent(ONLINE[ID]);
     s.onload = function () {
       var b = window.BIBLIO_LIVRE;
       if (!b || b.id !== ID || !Array.isArray(b.chapters)) { fail(); return; }
-      BOOK = b;
-      var part = null;
-      // Une partie s'arrête au prochain titre de même niveau (« Chapitre 3 » après la partie « Chapitre 2 »)
-      var level = function (t) {
-        var s = fold(t), m = /^(chapitre|livre|section)\b/.exec(s);
-        return m ? m[1] : (/\bpartie\b/.test(s.split(':')[0]) ? 'partie' : '');
-      };
-      BOOK.chapters.forEach(function (ch) {
-        BY_ID[ch.id] = ch;
-        if (ch.part) { part = ch; return; }
-        if (part && level(ch.title) && level(ch.title) === level(part.title)) part = null;
-        READ.push(ch);
-        if (part) PART_OF[ch.id] = part;
-      });
-      $('sb-title').textContent = BOOK.title;
-      $('sb-sub').textContent = BOOK.credit || 'La Cité du Savoir';
-      document.title = BOOK.title + ' · Bibliothèque';
-      renderSommaire();
-      showState(pending !== null ? pending : fromHash());
-      pending = null;
+      loadBook(b);
     };
     s.onerror = fail;
     document.head.appendChild(s);
@@ -745,12 +769,22 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       '<div class="pdf-card-head"><div class="pdf-card-icon">' + ICON_FILE + '</div><div>' +
       '<div class="pdf-card-title">L\'édition originale</div>' +
       '<div class="pdf-card-subtitle">La Cité du Savoir · bostani.org</div></div></div>' +
-      '<div class="pdf-card-text">Le texte de La Cité du Savoir (Dr Abbas Ahmad al-Bostani), repris en entier avec sa source. Seules les fautes d\'orthographe et les coquilles ont été corrigées ; elles sont toutes listées plus bas.</div>' +
+      '<div class="pdf-card-text">' + (BOOK.edition ? 'Édition de la Cité du Savoir, consultable gratuitement.' : 'Les corrections d’orthographe et les coquilles corrigées sont indiquées ci-dessous.') + '</div>' +
       '<div class="pdf-card-actions">' +
-      (src ? '<a class="pdf-card-dl" href="' + src + '" target="_blank" rel="noopener noreferrer">' + ICON_OPEN + 'Lire sur bostani.org</a>' : '') + dl +
+      (src ? '<a class="pdf-card-dl" href="' + src + '" target="_blank" rel="noopener noreferrer">' + ICON_OPEN + 'Lire sur bostani.org</a>' : '') +
+      (BOOK.edition && BOOK.edition.pages ? '<a class="pdf-card-dl is-quiet" href="bibliotheque/editions/' + ID + '.pdf" target="_blank" rel="noopener">' + ICON_OPEN + 'Ouvrir le PDF</a>' : '') + dl +
       '</div></div>';
   }
   function fixesHtml() {
+    if (BOOK.edition) {
+      var notes = BIBLIOTHEQUE_ERRATA[ID] || [];
+      if (!notes.length) return '';
+      return '<details class="bk-fixes"><summary>Coquilles dans l’édition originale (' + notes.length + ')</summary><ul>' +
+        notes.map(function (note) {
+          return '<li>« ' + esc(note[0]) + ' » se lit « ' + esc(note[1]) + ' »' +
+            (note[2] ? ' (page ' + esc(note[2]) + ')' : '') + '.</li>';
+        }).join('') + '</ul></details>';
+    }
     var list = BOOK.corrections || [];
     if (!list.length) return '<div class="bk-fixes"><p class="bk-none">Aucune coquille relevée dans ce livre.</p></div>';
     return '<details class="bk-fixes"><summary>Corrections apportées (' + list.length + ')</summary><ul>' + list.map(function (f) {
@@ -766,7 +800,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     var fn = BOOK.front_notes || [];
     if ((BOOK.front || []).length) h += '<div class="bk-front">' + blocksHtml(BOOK.front, fn.length > 0) + '</div>' + notesHtml({ notes: fn });
     if (READ[0]) h += '<div class="bk-start"><button type="button" data-state="' + esc(READ[0].id) + '">Commencer la lecture ›</button></div>';
-    return h + sourceCard() + fixesHtml();
+    return h + sourceCard() + fixesHtml() + (BOOK.edition ? editionBody(null) : '');
   }
 
   // ══ CHAPITRE ══
@@ -788,11 +822,40 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       '<div class="c-subtitle">' + rich(BOOK.title) + (part ? ' · ' + rich(part.title) : '') + '</div>' +
       '<div class="c-source">Chapitre ' + (i + 1) + ' sur ' + READ.length + '</div>' +
       '<div class="c-divider"></div>' +
-      '<div class="c-prose bk-text">' + blocksHtml(ch.blocks, true) + '</div>' + notesHtml(ch) +
+      (BOOK.edition ? editionBody(ch) : '<div class="c-prose bk-text">' + blocksHtml(ch.blocks, true) + '</div>' + notesHtml(ch)) +
       '<nav class="bk-nav" aria-label="Chapitres voisins">' +
       (prev ? '<button type="button" class="bk-prev" data-state="' + esc(prev.id) + '">‹ ' + rich(prev.title) + '</button>' : '<button type="button" class="bk-prev" data-state="">‹ Présentation</button>') +
       (next ? '<button type="button" class="bk-next" data-state="' + esc(next.id) + '">' + rich(next.title) + ' ›</button>' : '') +
       '</nav>';
+  }
+  function editionBody(ch) {
+    var path = 'bibliotheque/editions/' + ID;
+    if (!BOOK.edition.pages) {
+      var target = ch ? '#' + encodeURIComponent(ch.destination) : '';
+      return '<iframe class="bk-edition-frame" title="' + esc(BOOK.title) + '" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" src="' +
+        path + '.html' + (REV ? '?' + REV.slice(1) : '') + target + '"></iframe>';
+    }
+    var page = ch ? ch.destination : 1;
+    return '<form class="bk-edition-controls" id="edition-pages">' +
+      '<button type="button" data-page-step="-1" aria-label="Page précédente">‹</button>' +
+      '<label>Page <input id="edition-page-number" type="number" inputmode="numeric" required min="1" max="' + BOOK.edition.pages + '" value="' + page + '"></label>' +
+      '<span>sur ' + BOOK.edition.pages + '</span><button type="submit">Aller</button>' +
+      '<button type="button" data-page-step="1" aria-label="Page suivante">›</button>' +
+      '<a id="edition-pdf-link" href="' + path + '.pdf#page=' + page + '" target="_blank" rel="noopener" aria-label="Ouvrir cette page dans le PDF">PDF</a></form>' +
+      '<img class="bk-edition-page" id="edition-page" alt="" decoding="async">';
+  }
+  function showPdfPage(page, move) {
+    var field = $('edition-page-number');
+    if (!field || !Number.isInteger(page) || page < 1 || page > BOOK.edition.pages) return;
+    field.value = page;
+    var image = $('edition-page');
+    image.alt = BOOK.title + ' · page ' + page;
+    image.dataset.page = page;
+    image.src = 'bibliotheque/editions/' + ID + '/' + page + '.webp';
+    $('edition-pdf-link').href = 'bibliotheque/editions/' + ID + '.pdf#page=' + page;
+    $('edition-pages').querySelector('[data-page-step="-1"]').disabled = page === 1;
+    $('edition-pages').querySelector('[data-page-step="1"]').disabled = page === BOOK.edition.pages;
+    if (move) image.scrollIntoView({ block: 'nearest' });
   }
 
   // ══ ÉTAT : "livre-N" ou "livre-N:cK" ══
@@ -825,8 +888,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     opts = opts || {};
     var t = parseState(state);
     if (t.book !== ID) {
-      // un livre pas encore lisible : le catalogue le montre, avec le lien vers l'original
-      if (!ONLINE[t.book]) goCatalogue('livre-' + t.book);
+      if (!ONLINE[t.book] && !EDITIONS[t.book]) goCatalogue('livre-' + t.book);
       else location.replace('livre.html?l=' + t.book + REV + '#livre-' + t.book + (t.ch ? ':' + t.ch : ''));
       return;
     }
@@ -837,6 +899,7 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     var key = ch ? ch.id : '';
     if (key !== current) {
       inner.innerHTML = ch ? renderChapter(ch) : renderPresentation();
+      if (BOOK.edition && BOOK.edition.pages) showPdfPage(ch ? ch.destination : 1);
       current = key;
       content.scrollTop = 0;
       content.style.animation = 'none';
@@ -897,6 +960,8 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
   });
   search.addEventListener('input', filterSidebar);
   inner.addEventListener('click', function (e) {
+    var step = e.target.closest('button[data-page-step]');
+    if (step) { showPdfPage(Number($('edition-page').dataset.page) + Number(step.dataset.pageStep)); return; }
     if (e.target.closest('[data-go="catalogue"]')) { goCatalogue('livre-' + ID); return; }
     var b = e.target.closest('button[data-state]');
     if (b) { showState(b.getAttribute('data-state'), { user: true }); return; }
@@ -909,6 +974,11 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
     place(target);
     if (toNote) flash(target);
     (toNote ? target.querySelector('.bk-back') : target).focus({ preventScroll: true });
+  });
+  inner.addEventListener('submit', function (e) {
+    if (e.target.id !== 'edition-pages') return;
+    e.preventDefault();
+    showPdfPage($('edition-page-number').valueAsNumber, true);
   });
   window.addEventListener('hashchange', function () { showState(fromHash()); });
   window.addEventListener('message', function (e) {

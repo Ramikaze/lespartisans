@@ -1,7 +1,7 @@
 /* Bibliothèque — catalogue des livres de La Cité du Savoir (bostani.org). Module 5 du hub.
    Données : bibliotheque-catalogue.js (BIBLIOTHEQUE : id, title, theme, credit, path, sections…) et
    bibliotheque-en-ligne.js (window.BIBLIO_EN_LIGNE : numéro → révision des livres lisibles ici).
-   Un livre lisible s'ouvre dans livre.html?l=N ; les autres portent « En préparation » et le lien vers l'original.
+   Chaque livre s'ouvre dans livre.html?l=N, dans sa version corrigée quand elle est disponible.
    État reçu (ancre, recherche globale) : "livre-N" ou "livre-N:cK" → le lecteur si le livre est lisible ; sinon le
    livre est montré dans la liste. Les changements de page passent par location.replace (pas d'entrée d'historique :
    le bouton Retour du hub quitte la Bibliothèque). Message envoyé au hub : {type:'nav', state:''}. */
@@ -17,7 +17,8 @@
     return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
       .replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
   }
-  const readable = book => Object.prototype.hasOwnProperty.call(online, String(book.id));
+  const revised = book => Object.hasOwn(online, book.id);
+  const readable = book => revised(book) || Object.hasOwn(BIBLIOTHEQUE_EDITIONS, book.id);
   // Le jeton de version du hub (?v=…) suit vers le lecteur : une mise en ligne n'est pas masquée par le cache
   const rev = (/[?&]v=([\w.-]+)/.exec(location.search) || [])[1];
   const readerUrl = (id, state) => 'livre.html?l=' + id + (rev ? '&v=' + rev : '') + '#' + (state || 'livre-' + id);
@@ -26,9 +27,8 @@
     theme.add(new Option(name, name));
   }
 
-  // Barre de progression : livres lisibles ici sur l'ensemble du catalogue
-  const done = books.filter(readable).length;
-  get('progress-label').textContent = done + (done > 1 ? ' livres lisibles' : ' livre lisible') + ' sur ' + books.length;
+  const done = books.filter(revised).length;
+  get('progress-label').textContent = done + (done > 1 ? ' éditions corrigées' : ' édition corrigée') + ' sur ' + books.length;
   const bar = get('progress-bar');
   bar.setAttribute('aria-valuemax', String(books.length));
   bar.setAttribute('aria-valuenow', String(done));
@@ -70,7 +70,7 @@
     for (const book of books) {
       const ok = readable(book);
       const words = normalize([book.title, book.theme, book.credit || '', book.language || 'Français'].join(' '));
-      if ((theme.value && theme.value !== book.theme) || (onlyOnline.checked && !ok) || !terms.every(term => words.includes(term))) continue;
+      if ((theme.value && theme.value !== book.theme) || (onlyOnline.checked && !revised(book)) || !terms.every(term => words.includes(term))) continue;
       const li = document.createElement('li');
       li.id = 'livre-' + book.id;
       const meta = document.createElement('small');
@@ -81,7 +81,7 @@
         link.textContent = book.title;
         const tag = document.createElement('span');
         tag.className = 'tag is-online';
-        tag.textContent = 'Lire';
+        tag.textContent = revised(book) ? 'Lire · édition corrigée' : 'Lire · édition originale';
         link.append(meta, tag);
         li.append(link);
       } else {
@@ -112,11 +112,12 @@
   function route() {
     let hash = location.hash.replace(/^#/, '');
     try { hash = decodeURIComponent(hash); } catch (e) {}
-    const m = /^livre-(\d+)(?::c\d+|-s\d+)?$/.exec(hash);
+    const m = /^livre-(\d+)(?::c(\d+)|-s(\d+))?$/.exec(hash);
     if (m) {
       const book = books.find(b => b.id === Number(m[1]));
       if (book && readable(book)) {
-        location.replace(readerUrl(book.id, /:c\d+$/.test(hash) ? hash : ''));
+        const chapter = m[2] || (BIBLIOTHEQUE_EDITIONS[book.id] && m[3]);
+        location.replace(readerUrl(book.id, chapter ? 'livre-' + book.id + ':c' + chapter : ''));
         return;
       }
       if (book) {
