@@ -3,116 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com; font-src 'self' https://fonts.gstatic.com https://fonts.cdnfonts.com; img-src 'self' data: https://img.youtube.com https://i.ytimg.com; media-src 'self' https:; connect-src 'self' https://api.quran.com https://api.qurancdn.com https://www.mp3quran.net https://noembed.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bibliothèque</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque · Les Partisans</title>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#070c18;color:#e8e2d0;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
-body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg stroke='%23c9a84c' stroke-width='0.4' opacity='0.06'%3E%3Cpolygon points='40,3 74,22 74,58 40,77 6,58 6,22'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
-.wrap{text-align:center;padding:40px;max-width:480px;position:relative;z-index:1}
-.icon{font-size:4rem;margin-bottom:24px;filter:drop-shadow(0 0 20px rgba(201,168,76,0.3))}
-.title{font-family:'Cinzel',serif;font-size:1.6rem;font-weight:700;color:#c9a84c;margin-bottom:12px}
-.desc{color:#5a6480;font-size:0.95rem;line-height:1.7;margin-bottom:32px}
-.badge{display:inline-block;padding:8px 20px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.25);border-radius:20px;font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:.1em;text-transform:uppercase;color:#c9a84c}
-</style>
-<link rel="stylesheet" href="ios-theme.css">
-<!-- Design « Console » (lp-design.js : 'console' ou 'classique') -->
 <script src="lp-design.js"></script>
 <link rel="preload" href="fonts/atkinson-next-200-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="console.css">
-<style id="lp-console-skin">/* Design « Console » — bibliotheque */
-/* Fond : la nuit et sa brume ; l'ancien motif s'efface */
-html[data-design="console"] body::before{ display:none!important; }
-html[data-design="console"] body{ width:100%; background-image:var(--lp-motes),var(--lp-fog)!important; background-repeat:no-repeat!important; background-position:top center!important; background-size:1400px 460px,auto,auto!important; }
-
-/* État vide : la niche (mishkât) reste creuse, comme la dalle « Bibliothèque » de l'accueil ;
-   son mot y veille, éteint — ni ambre ni halo tant que la rubrique n'est pas ouverte */
-html[data-design="console"] .wrap{ display:flex; flex-direction:column; align-items:center; max-width:640px!important; padding:40px 24px!important; }
-html[data-design="console"] .icon{
-  position:relative; display:grid; place-items:center; width:96px; height:140px; margin:0 0 42px!important; padding-top:18px; border-radius:48px 48px 16px 16px;
-  font-size:0!important; filter:none!important;
-  background:rgba(0,0,0,.28); border:1px dashed var(--lp-edge)!important; box-shadow:none;
-}
-html[data-design="console"][data-lp-theme="light"] .icon{ background:rgba(30,48,90,.05); }
-html[data-design="console"] .icon svg{ display:none!important; }
-html[data-design="console"] .icon::after{ content:var(--lp-mark); font-family:var(--lp-ar); font-size:22px; line-height:1.3; color:var(--lp-ink-3); }
-
-/* Le titre fin, la phrase, l'état */
-html[data-design="console"] .title{ margin:0 0 14px!important; font-family:var(--lp-font)!important; font-size:clamp(2.2rem,6vw,3.2rem)!important; font-weight:200!important; line-height:1.05!important; letter-spacing:-.025em!important; color:var(--lp-ink)!important; }
-html[data-design="console"] .desc{ max-width:54ch; margin:0 auto 28px!important; font-family:var(--lp-font)!important; font-size:1.02rem!important; font-weight:300!important; line-height:1.65!important; color:var(--lp-ink-2)!important; text-wrap:balance; }
-html[data-design="console"] .badge{ padding:7px 16px!important; border-radius:999px!important; font-family:var(--lp-font)!important; font-size:.84rem!important; font-weight:400!important; letter-spacing:0!important; text-transform:none!important; color:var(--lp-ink-2)!important; background:var(--lp-fill)!important; border:1px solid var(--lp-edge)!important; }
-</style>
+<link rel="stylesheet" href="bibliotheque.css">
+<script defer src="bibliotheque-en-ligne.js"></script>
+<script defer src="bibliotheque-catalogue.js"></script>
+<script defer src="bibliotheque.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <div class="icon" style="filter:drop-shadow(0 0 20px rgba(201,168,76,0.3))"><svg width="72" height="72" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="9" width="14" height="19" rx="2" transform="rotate(-7 13 18)" stroke="#c9a84c" stroke-width="1.3" fill="#c9a84c" fill-opacity="0.1"/><rect x="15" y="8" width="15" height="20" rx="2" transform="rotate(6 22 18)" stroke="#c9a84c" stroke-width="1.3" fill="#c9a84c" fill-opacity="0.16"/><path d="M19 14l7-1.4M19.4 18l7-1.4" stroke="#c9a84c" stroke-width="0.9" opacity="0.6" stroke-linecap="round"/></svg></div>
-  <div class="title">Bibliothèque</div>
-  <p class="desc">La bibliothèque islamique chiite — textes fondamentaux, ouvrages de jurisprudence, théologie et spiritualité. Ressources en cours de préparation.</p>
-  <span class="badge">Contenu à venir</span>
-</div>
-
-<style id="injected-light-theme">
-[data-theme="light"] body{background:#e8e0d4!important;color:#2c2114!important}
-[data-theme="light"] *{border-color:rgba(122,92,36,0.12)!important}
-[data-theme="light"] .header,.sidebar,.search-panel,.nav-footer{background:rgba(225,218,206,0.97)!important}
-[data-theme="light"] .header-title,.sidebar-header h2{color:#7a5c24!important}
-[data-theme="light"] .content-area{background:#e8e0d4!important}
-[data-theme="light"] .chapter-content,.chapter-text,.chapter-text p{color:#2c2114!important}
-[data-theme="light"] .question-block{background:rgba(220,212,196,0.5)!important}
-[data-theme="light"] .question-text{color:#2c2114!important}
-[data-theme="light"] .section-heading{color:#7a5c24!important}
-[data-theme="light"] .reponse-label{color:#7a5c24!important}
-[data-theme="light"] .sidebar{background:rgba(225,218,206,0.97)!important}
-[data-theme="light"] .sidebar-item{border-color:rgba(122,92,36,0.08)!important}
-[data-theme="light"] .sidebar-item:hover,.sidebar-item.active{background:rgba(122,92,36,0.08)!important}
-[data-theme="light"] .sidebar-tab.active{color:#7a5c24!important;border-bottom-color:#7a5c24!important}
-[data-theme="light"] .home-screen{background:#e8e0d4!important}
-[data-theme="light"] .home-title,.home-subtitle,.home-desc{color:#2c2114!important}
-[data-theme="light"] .home-start{background:#7a5c24!important}
-[data-theme="light"] .home-toc{background:rgba(235,228,216,0.8)!important;border-color:rgba(122,92,36,0.12)!important}
-[data-theme="light"] .home-toc-title{color:#7a5c24!important}
-[data-theme="light"] .home-toc-item{border-color:rgba(122,92,36,0.08)!important;color:#2c2114!important}
-[data-theme="light"] .home-toc-item:hover{background:rgba(122,92,36,0.06)!important}
-[data-theme="light"] .note-banner{background:rgba(122,92,36,0.06)!important;border-left-color:#7a5c24!important}
-[data-theme="light"] .search-input-wrap{background:rgba(220,212,196,0.6)!important}
-[data-theme="light"] .search-input{color:#2c2114!important}
-[data-theme="light"] .nav-btn{color:#7a5c24!important;border-color:rgba(122,92,36,0.2)!important}
-[data-theme="light"] .nav-btn:hover{background:rgba(122,92,36,0.08)!important}
-[data-theme="light"] .nav-progress{color:#5a4e3c!important}
-[data-theme="light"] .footnote{color:#5a4e3c!important}
-[data-theme="light"] .fn-ref a,.fn-back,.fn-back-num{color:#7a5c24!important}
-[data-theme="light"] .download-section{background:rgba(235,228,216,0.6)!important;border-color:rgba(122,92,36,0.12)!important}
-[data-theme="light"] .header-btn{color:#2c2114!important}
-[data-theme="light"] .sidebar-item-title{color:#2c2114!important}
-[data-theme="light"] .sidebar-item-num{color:#7a5c24!important}
-[data-theme="light"] ::-webkit-scrollbar-track{background:#e8e0d4!important}
-[data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(122,92,36,0.25)!important}
-</style>
-<!-- Theme listener: receives theme from parent portal -->
-<script>
-window.addEventListener('message', function(e) {
-  if (e.data && e.data.type === 'theme') {
-    var t = e.data.theme;
-    document.documentElement.setAttribute('data-theme', t);
-    document.body.setAttribute('data-theme', t === 'light' ? '' : 'dark');
-    // Also try calling the module's own theme function
-    try { if (typeof setTheme === 'function') setTheme(t); } catch(ex) {}
-    try { if (typeof S !== 'undefined' && S.th !== undefined) { S.th = t === 'light' ? 'light' : 'dark'; document.body.setAttribute('data-theme', S.th); } } catch(ex) {}
-    // Force canvas/render update
-    try { window.dispatchEvent(new Event('resize')); } catch(ex) {}
-  }
-});
-try {
-  if (localStorage.getItem('theme') === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-    document.body.setAttribute('data-theme', '');
-    try { if (typeof S !== 'undefined') { S.th = 'light'; document.body.setAttribute('data-theme', 'light'); } } catch(ex) {}
-  }
-} catch(e) {}
-</script>
+<main>
+  <section id="catalogue" aria-labelledby="titre">
+    <header>
+      <p class="collection">La Cité du Savoir</p>
+      <h1 id="titre" tabindex="-1">Bibliothèque</h1>
+    </header>
+    <div class="progress" id="progress">
+      <p id="progress-label"></p>
+      <div class="progress-track" role="progressbar" id="progress-bar" aria-labelledby="progress-label" aria-valuemin="0"><span id="progress-fill"></span></div>
+      <label class="progress-only"><input type="checkbox" id="only-online"> Seulement les livres lisibles ici</label>
+    </div>
+    <div class="filters">
+      <label>Rechercher un ouvrage<input type="search" id="query" placeholder="Titre, thème, auteur…" autocomplete="off"></label>
+      <label>Thème<select id="theme"><option value="">Tous les thèmes</option></select></label>
+    </div>
+    <p id="count" role="status"></p>
+    <ul id="books"></ul>
+    <noscript><p>Le catalogue interactif nécessite JavaScript. <a href="https://www.bostani.org/">Consulter les éditions sur bostani.org</a>.</p></noscript>
+  </section>
+  <footer>Livres de La Cité du Savoir (Dr Abbas Ahmad al-Bostani), repris avec leur source : <a href="https://www.bostani.org/" target="_blank" rel="noopener noreferrer">www.bostani.org</a>. Seules les fautes d’orthographe et les coquilles y sont corrigées ; chaque livre en donne la liste.</footer>
+</main>
 </body>
 </html>
