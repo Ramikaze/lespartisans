@@ -784,29 +784,39 @@ html[data-design="console"] .sb-part{color:var(--lp-ink-3)}
       '<div class="pdf-card-title">L\'édition originale</div>' +
       '<div class="pdf-card-subtitle">La Cité du Savoir · bostani.org</div></div></div>' +
       '<div class="pdf-card-text">' + (BOOK.edition ? 'Édition de la Cité du Savoir, consultable gratuitement.' :
-        BOOK.status === 'origine' ? 'Texte de La Cité du Savoir tel qu’il est publié sur bostani.org : sa relecture ligne par ligne est en cours. Les coquilles déjà relevées sont indiquées ci-dessous ; elles seront corrigées dans le texte.' :
+        BOOK.status === 'origine' ? 'Texte de La Cité du Savoir tel qu’il est publié sur bostani.org, dont les coquilles déjà relevées sont corrigées et listées ci-dessous ; la relecture complète, ligne par ligne, se poursuit.' :
         'Les corrections d’orthographe et les coquilles corrigées sont indiquées ci-dessous.') + '</div>' +
       '<div class="pdf-card-actions">' +
       (src ? '<a class="pdf-card-dl" href="' + src + '" target="_blank" rel="noopener noreferrer">' + ICON_OPEN + 'Lire sur bostani.org</a>' : '') +
       (BOOK.edition && BOOK.edition.pages ? '<a class="pdf-card-dl is-quiet" href="bibliotheque/editions/' + ID + '.pdf" target="_blank" rel="noopener">' + ICON_OPEN + 'Ouvrir le PDF</a>' : '') + dl +
       '</div></div>';
   }
-  function fixesHtml() {
-    if (BOOK.edition || BOOK.status === 'origine') {
-      var notes = BOOK.errata || (typeof BIBLIOTHEQUE_ERRATA !== 'undefined' && BIBLIOTHEQUE_ERRATA[ID]) || [];
-      if (!notes.length) return BOOK.status === 'origine' ? '<div class="bk-fixes"><p class="bk-none">Relecture en cours : aucune coquille relevée pour l’instant.</p></div>' : '';
-      return '<details class="bk-fixes"><summary>' + (BOOK.status === 'origine' ? 'Coquilles relevées, pas encore corrigées dans le texte' : 'Coquilles dans l’édition originale') + ' (' + notes.length + ')</summary><ul>' +
-        notes.map(function (note) {
-          return '<li>« ' + esc(note[0]) + ' » se lit « ' + esc(note[1]) + ' »' +
-            (note[2] ? ' (page ' + esc(note[2]) + ')' : '') + '.</li>';
-        }).join('') + '</ul></details>';
-    }
-    var list = BOOK.corrections || [];
-    if (!list.length) return '<div class="bk-fixes"><p class="bk-none">Aucune coquille relevée dans ce livre.</p></div>';
+  function errataHtml(notes, label) {
+    return '<details class="bk-fixes"><summary>' + label + ' (' + notes.length + ')</summary><ul>' +
+      notes.map(function (note) {
+        return '<li>« ' + esc(note[0]) + ' » se lit « ' + esc(note[1]) + ' »' + (note[2] ? ' (page ' + esc(note[2]) + ')' : '') + '.</li>';
+      }).join('') + '</ul></details>';
+  }
+  function correctionsHtml(list) {
     return '<details class="bk-fixes"><summary>Corrections apportées (' + list.length + ')</summary><ul>' + list.map(function (f) {
       return '<li><span class="bk-fix-ch">' + rich(f.t) + '</span>« <span class="bk-fix-old">' + rich(f.old) + '</span> » → « ' + rich(f.new) + ' »' +
         (f.why ? ' <span class="bk-fix-why">(' + esc(f.why) + ')</span>' : '') + '</li>';
     }).join('') + '</ul></details>';
+  }
+  function fixesHtml() {
+    if (BOOK.edition) {
+      var notes = (typeof BIBLIOTHEQUE_ERRATA !== 'undefined' && BIBLIOTHEQUE_ERRATA[ID]) || [];
+      return notes.length ? errataHtml(notes, 'Coquilles dans l’édition originale') : '';
+    }
+    var list = BOOK.corrections || [];
+    if (BOOK.status === 'origine') {
+      // texte d'origine : coquilles déjà corrigées, puis celles relevées mais pas encore retrouvées dans le texte
+      var left = BOOK.errata || [];
+      if (!list.length && !left.length) return '<div class="bk-fixes"><p class="bk-none">Relecture en cours : aucune coquille relevée pour l’instant.</p></div>';
+      return (list.length ? correctionsHtml(list) : '') + (left.length ? errataHtml(left, 'Coquilles relevées, pas encore corrigées dans le texte') : '');
+    }
+    if (!list.length) return '<div class="bk-fixes"><p class="bk-none">Aucune coquille relevée dans ce livre.</p></div>';
+    return correctionsHtml(list);
   }
   function renderPresentation() {
     var h = '<h2 class="c-title">' + rich(BOOK.title) + '</h2>' +
