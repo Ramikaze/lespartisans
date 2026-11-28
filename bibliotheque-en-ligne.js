@@ -2,6 +2,7 @@
 // Écrit par .claude/biblio-tools/build.py ; la révision force le navigateur à reprendre le fichier.
 // BIBLIO_EN_LIGNE : relus en entier et corrigés. BIBLIO_ORIGINE : texte d'origine, relecture en cours.
 window.BIBLIO_EN_LIGNE = {
+  "3": "2026-11-28",
   "11": "2026-11-28",
   "18": "2026-11-27",
   "20": "2026-11-27",
@@ -32,7 +33,6 @@ window.BIBLIO_EN_LIGNE = {
 window.BIBLIO_ORIGINE = {
   "1": "2026-11-27c",
   "2": "2026-11-27b",
-  "3": "2026-11-27b",
   "5": "2026-11-27b",
   "6": "2026-11-27b",
   "7": "2026-11-27b",
